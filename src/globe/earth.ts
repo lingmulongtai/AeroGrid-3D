@@ -75,8 +75,8 @@ interface StyleDefinition {
   southCap: string | null;
 }
 
-const OCEAN = '#0b2445';
-const LAND = '#1c2530';
+const OCEAN = '#0b0e14';
+const LAND = '#1a1f2a';
 
 export const STYLES: Record<MapStyle, StyleDefinition> = {
   satellite: {
@@ -95,11 +95,11 @@ export const STYLES: Record<MapStyle, StyleDefinition> = {
   dark: {
     sources: [SOURCES.darkCanvas],
     recolor: 1,
-    lighting: 0.4,
-    nightAmbient: 0.62,
-    cityLights: 0.7,
+    lighting: 0.22,
+    nightAmbient: 0.78,
+    cityLights: 0.35,
     specular: 0,
-    brightness: 1,
+    brightness: 1.05,
     baseTexture: null,
     baseColor: OCEAN,
     northCap: OCEAN,
@@ -122,7 +122,7 @@ export const STYLES: Record<MapStyle, StyleDefinition> = {
 
 export const ATTRIBUTION: Record<MapStyle, string> = {
   satellite: 'Sentinel-2 cloudless © EOX (CC BY-NC-SA 4.0) · Esri World Imagery · Natural Earth',
-  dark: 'Esri World Dark Gray Base',
+  dark: 'Esri World Dark Gray Base · Natural Earth',
   night: 'NASA GIBS VIIRS Black Marble · Natural Earth',
 };
 
@@ -197,7 +197,7 @@ export class Earth {
       brightness: { value: 1 },
       oceanColor: { value: linear(OCEAN) },
       landColor: { value: linear(LAND) },
-      lineColor: { value: linear('#5d7896') },
+      lineColor: { value: linear('#343c4c') },
     };
     this.scheduler = new TileScheduler(quality.concurrency);
     this.scheduler.onLoaded = onTileLoaded;
@@ -233,7 +233,8 @@ export class Earth {
   setStyle(style: MapStyle) {
     if (style === this.style) return;
     this.style = style;
-    this.outlines.group.visible = style !== 'dark';
+    this.outlines.group.visible = true;
+    this.outlines.setDarkTheme(style === 'dark');
     const definition = STYLES[style];
     for (const layer of this.layers) layer.dispose();
     this.layers = [];

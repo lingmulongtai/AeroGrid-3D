@@ -116,9 +116,9 @@ export class SatelliteLayer {
     this.group.add(this.trails);
 
     this.orbitLine = new Line(new BufferGeometry(), new LineBasicMaterial({
-      color: new Color(0.5, 1.4, 1.1),
+      color: new Color(0.42, 0.88, 1.45),
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.65,
       blending: AdditiveBlending,
       depthWrite: false,
     }));
@@ -189,7 +189,7 @@ export class SatelliteLayer {
     this.cached.forEach((entry, index) => {
       if (!entry.trail) return;
       const color = this.colors[index];
-      const intensity = entry.record.model === 'starlink' ? 0.28 : entry.record.category === 'station' ? 1.6 : 0.85;
+      const intensity = entry.record.model === 'starlink' ? 0.36 : entry.record.category === 'station' ? 1.65 : 0.92;
       for (let k = 0; k < TRAIL_POINTS - 1; k++) {
         const a = (1 - k / (TRAIL_POINTS - 1)) ** 1.8 * intensity;
         const b = (1 - (k + 1) / (TRAIL_POINTS - 1)) ** 1.8 * intensity;

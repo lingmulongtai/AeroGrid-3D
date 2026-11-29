@@ -43,11 +43,12 @@ uniform float lighting;
 uniform float distanceFade;
 uniform vec3 color;
 uniform float strength;
+uniform float minOpacity;
 varying vec3 vWorldPos;
 void main() {
   #include <logdepthbuf_fragment>
   float day = smoothstep(-0.12, 0.22, dot(normalize(vWorldPos), sunDirection));
-  float opacity = mix(0.06, 0.65, (1.0 - day) * lighting) * distanceFade * strength;
+  float opacity = mix(minOpacity, 0.62, (1.0 - day) * lighting) * distanceFade * strength;
   gl_FragColor = vec4(color, opacity);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -58,6 +59,8 @@ export class GeographicOutlines {
   readonly group = new Group();
   private controller = new AbortController();
   private distanceFade = { value: 1 };
+  private minOpacity = { value: 0.06 };
+  private lineColor = { value: new Color('#7e9cb8') };
   private disposed = false;
 
   constructor(sunDirection: IUniform<Vector3>, lighting: IUniform<number>) {
@@ -66,10 +69,10 @@ export class GeographicOutlines {
       .then((response) => { if (!response.ok) throw new Error('Geographic outlines unavailable'); return response.json() as Promise<BoundaryData>; })
       .then((data) => {
         if (this.disposed) return;
-        for (const [name, lines, strength] of [['coastlines', data.coastlines, 1], ['national-boundaries', data.borders, 0.7]] as const) {
+        for (const [name, lines, strength] of [['coastlines', data.coastlines, 1], ['national-boundaries', data.borders, 0.65]] as const) {
           const material = new ShaderMaterial({
             vertexShader: VERTEX, fragmentShader: FRAGMENT,
-            uniforms: { sunDirection, lighting, distanceFade: this.distanceFade, color: { value: new Color('#8ab9ce') }, strength: { value: strength } },
+            uniforms: { sunDirection, lighting, distanceFade: this.distanceFade, minOpacity: this.minOpacity, color: this.lineColor, strength: { value: strength } },
             transparent: true, depthTest: true, depthWrite: false,
           });
           const segments = new LineSegments(geographicLineGeometry(lines), material);
@@ -78,6 +81,11 @@ export class GeographicOutlines {
           this.group.add(segments);
         }
       }).catch(() => { /* Imagery remains usable if the optional local asset fails. */ });
+  }
+
+  setDarkTheme(dark: boolean) {
+    this.minOpacity.value = dark ? 0.32 : 0.06;
+    this.lineColor.value.set(dark ? '#526074' : '#7e9cb8');
   }
 
   update(cameraAltitudeKm: number) {

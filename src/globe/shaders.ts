@@ -73,11 +73,11 @@ void main() {
   float shade = mix(nightAmbient, 1.0, day) * (0.82 + 0.18 * clamp(sunDot * 2.0, 0.0, 1.0));
   vec3 color = base * mix(1.0, shade, lighting);
 
-  // Moonlit night side: a cool tint keeps coastlines readable instead of
-  // collapsing to black. Low sun reddens the terminator like a real sunset.
+  // Moonlit night side: a cool obsidian-slate tint keeps coastlines readable
+  // instead of collapsing to black. Low sun reddens the terminator like a real sunset.
   float night = (1.0 - day) * lighting;
   float luma = dot(base, vec3(0.2126, 0.7152, 0.0722));
-  color = mix(color, color * vec3(0.62, 0.8, 1.25) + vec3(0.012, 0.02, 0.036) * (0.35 + luma), night * step(nightAmbient, 0.5));
+  color = mix(color, color * vec3(0.68, 0.78, 1.12) + vec3(0.010, 0.014, 0.024) * (0.35 + luma), night * step(nightAmbient, 0.5));
   float twilight = smoothstep(-0.14, 0.02, sunDot) * (1.0 - smoothstep(0.02, 0.3, sunDot));
   color *= mix(vec3(1.0), vec3(1.22, 0.9, 0.7), twilight * 0.55 * lighting);
 
@@ -206,7 +206,33 @@ void main() {
   vec3 transmittance = exp(-(RAYLEIGH * depthRayleigh + MIE * depthMie));
   float haze = hitsGround ? groundHaze : 1.0;
   scatter = (1.0 - exp(-scatter)) * strength * haze;
-  scatter += vec3(0.16, 0.42, 0.58) * (1.0 - exp(-airglow * 0.0016)) * 0.16 * strength;
+  scatter += vec3(0.18, 0.48, 0.88) * (1.0 - exp(-airglow * 0.0016)) * 0.24 * strength;
+
+  // Sapphire-ice horizon rim: crisp luminous edge around the planet limb so the
+  // obsidian globe separates cleanly from space on both day and night hemispheres.
+  float bRay = dot(origin, dir);
+  float closestDist = sqrt(max(0.0, dot(origin, origin) - bRay * bRay));
+  if (!hitsGround) {
+    float shellThickness = max(atmosphereRadius - planetRadius, 1.0);
+    float limbT = clamp((closestDist - planetRadius) / shellThickness, 0.0, 1.0);
+    vec3 limbNormal = normalize(origin + dir * max(-bRay, 0.0));
+    float sunBias = 0.46 + 0.54 * smoothstep(-0.45, 0.55, dot(limbNormal, sunDirection));
+    float crownBias = 0.72 + 0.38 * smoothstep(-0.25, 0.85, limbNormal.y);
+    float rimIntensity = mix(sunBias, max(sunBias, crownBias), 0.55);
+    float innerEdge = exp(-limbT * 11.5);
+    float midGlow = exp(-limbT * 4.2);
+    float outerHalo = exp(-limbT * 1.9) * (1.0 - limbT);
+    vec3 rimColor =
+      vec3(0.76, 0.93, 1.0) * innerEdge * 0.85 +
+      vec3(0.28, 0.68, 1.0) * midGlow * 0.55 +
+      vec3(0.14, 0.44, 0.96) * outerHalo * 0.28;
+    scatter += rimColor * rimIntensity * strength;
+  } else {
+    vec3 hitPos = origin + dir * end;
+    float grazing = pow(1.0 - max(dot(normalize(hitPos), -dir), 0.0), 4.2);
+    scatter += vec3(0.24, 0.62, 1.0) * grazing * 0.24 * strength * haze;
+  }
+
   float alpha = mix(1.0, dot(transmittance, vec3(0.3333)), strength * haze);
   gl_FragColor = vec4(scatter, alpha);
 }

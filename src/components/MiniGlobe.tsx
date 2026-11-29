@@ -62,9 +62,9 @@ export function MiniGlobe({ longitude, latitude, range, heading, label }: MiniGl
     earth.rotation.y = -Math.PI / 2;
     globe.add(earth);
 
-    const halo = new Mesh(new SphereGeometry(1.12, 48, 24), new ShaderMaterial({
+    const halo = new Mesh(new SphereGeometry(1.13, 48, 24), new ShaderMaterial({
       vertexShader: 'varying vec3 vN; void main(){ vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: 'varying vec3 vN; void main(){ float r = pow(1.0 - abs(vN.z), 3.0); gl_FragColor = vec4(vec3(0.3,0.75,1.0) * r * 1.4, r); }',
+      fragmentShader: 'varying vec3 vN; void main(){ float r = pow(1.0 - abs(vN.z), 3.0); gl_FragColor = vec4(vec3(0.32,0.70,1.0) * r * 1.5, r); }',
       side: BackSide,
       transparent: true,
       blending: AdditiveBlending,
@@ -72,10 +72,10 @@ export function MiniGlobe({ longitude, latitude, range, heading, label }: MiniGl
     }));
     scene.add(halo);
 
-    const footprintMaterial = new LineBasicMaterial({ color: new Color(1, 0.82, 0.3), transparent: true, opacity: 0.95 });
+    const footprintMaterial = new LineBasicMaterial({ color: new Color(0.45, 0.81, 1.0), transparent: true, opacity: 0.92 });
     const footprint = new LineLoop(new BufferGeometry(), footprintMaterial);
     globe.add(footprint);
-    const marker = new Mesh(new SphereGeometry(0.035, 12, 8), new MeshBasicMaterial({ color: new Color(1, 0.86, 0.35) }));
+    const marker = new Mesh(new SphereGeometry(0.035, 12, 8), new MeshBasicMaterial({ color: new Color(0.93, 0.95, 0.97) }));
     globe.add(marker);
 
     let current = { lon: longitude, lat: latitude, range, heading };

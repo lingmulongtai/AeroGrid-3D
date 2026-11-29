@@ -103,14 +103,14 @@ export class LabelOverlay {
 
     labels.sort((a, b) => b.priority - a.priority);
     for (const label of labels) {
-      const font = label.kind === 'airport' ? '600 10px Inter, ui-sans-serif, sans-serif' : '650 10.5px Inter, ui-sans-serif, sans-serif';
+      const font = label.kind === 'airport' ? '500 10.5px "DM Sans", -apple-system, sans-serif' : '500 11px "DM Sans", -apple-system, sans-serif';
       ctx.font = font;
       const width = ctx.measureText(label.text).width;
       const x = label.x + (label.kind === 'airport' ? 8 : 10);
       const y = label.y - (label.kind === 'airport' ? 0 : 8);
       if (!reserve(x - 2, y - 7, width + 4, 14)) continue;
       ctx.lineWidth = 3;
-      ctx.strokeStyle = 'rgba(2, 6, 14, 0.85)';
+      ctx.strokeStyle = 'rgba(10, 11, 13, 0.88)';
       ctx.strokeText(label.text, x, y);
       ctx.fillStyle = label.color;
       ctx.fillText(label.text, x, y);
@@ -118,50 +118,52 @@ export class LabelOverlay {
 
     if (hover) {
       ctx.beginPath();
-      ctx.arc(hover.x, hover.y, 11, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(255,255,255,0.55)';
-      ctx.lineWidth = 1.2;
+      ctx.arc(hover.x, hover.y, 10, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(116, 206, 255, 0.65)';
+      ctx.lineWidth = 1.25;
       ctx.stroke();
     }
 
     for (const highlight of highlights) {
-      const pulse = highlight.pulse ? (Math.sin(time * 4) + 1) / 2 : 0;
+      const pulse = highlight.pulse ? (Math.sin(time * 3.6) + 1) / 2 : 0;
+      const halo = ctx.createRadialGradient(highlight.x, highlight.y, 2, highlight.x, highlight.y, 22 + pulse * 8);
+      halo.addColorStop(0, 'rgba(116, 206, 255, 0.36)');
+      halo.addColorStop(0.5, 'rgba(82, 178, 255, 0.14)');
+      halo.addColorStop(1, 'rgba(60, 147, 255, 0)');
+      ctx.fillStyle = halo;
       ctx.beginPath();
-      ctx.arc(highlight.x, highlight.y, 15 + pulse * 5, 0, Math.PI * 2);
+      ctx.arc(highlight.x, highlight.y, 22 + pulse * 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(highlight.x, highlight.y, 12 + pulse * 4, 0, Math.PI * 2);
       ctx.strokeStyle = highlight.color;
-      ctx.globalAlpha = 0.95 - pulse * 0.45;
-      ctx.lineWidth = 1.6;
+      ctx.globalAlpha = 0.9 - pulse * 0.45;
+      ctx.lineWidth = 1.4;
       ctx.stroke();
       ctx.globalAlpha = 1;
-      for (let i = 0; i < 4; i++) {
-        const angle = (i * Math.PI) / 2 + Math.PI / 4;
-        ctx.beginPath();
-        ctx.moveTo(highlight.x + Math.cos(angle) * 21, highlight.y + Math.sin(angle) * 21);
-        ctx.lineTo(highlight.x + Math.cos(angle) * 26, highlight.y + Math.sin(angle) * 26);
-        ctx.stroke();
-      }
-      const boxX = highlight.x + 30;
-      const boxY = highlight.y - 21;
-      ctx.font = '700 11px Inter, ui-sans-serif, sans-serif';
+
+      const boxX = highlight.x + 22;
+      const boxY = highlight.y - 22;
+      ctx.font = '500 12px "DM Sans", -apple-system, sans-serif';
       const titleWidth = ctx.measureText(highlight.title).width;
-      ctx.font = '500 9.5px Inter, ui-sans-serif, sans-serif';
+      ctx.font = '400 10.5px "DM Sans", -apple-system, sans-serif';
       const subWidth = ctx.measureText(highlight.subtitle).width;
-      const boxWidth = Math.max(titleWidth, subWidth) + 18;
-      ctx.fillStyle = 'rgba(5, 11, 20, 0.82)';
-      ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+      const boxWidth = Math.max(titleWidth, subWidth) + 24;
+      const boxHeight = 42;
+      ctx.fillStyle = 'rgba(14, 16, 20, 0.9)';
+      ctx.strokeStyle = 'rgba(116, 206, 255, 0.28)';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.roundRect(boxX, boxY, boxWidth, 38, 7);
+      ctx.roundRect(boxX, boxY, boxWidth, boxHeight, 12);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = highlight.color;
-      ctx.fillRect(boxX, boxY + 8, 2, 22);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '700 11px Inter, ui-sans-serif, sans-serif';
-      ctx.fillText(highlight.title, boxX + 10, boxY + 13);
-      ctx.fillStyle = 'rgba(190, 205, 222, 0.9)';
-      ctx.font = '500 9.5px Inter, ui-sans-serif, sans-serif';
-      ctx.fillText(highlight.subtitle, boxX + 10, boxY + 27);
+      ctx.fillStyle = '#eef1f6';
+      ctx.font = '500 12px "DM Sans", -apple-system, sans-serif';
+      ctx.fillText(highlight.title, boxX + 12, boxY + 15);
+      ctx.fillStyle = '#8e95a2';
+      ctx.font = '400 10.5px "DM Sans", -apple-system, sans-serif';
+      ctx.fillText(highlight.subtitle, boxX + 12, boxY + 30);
     }
   }
 

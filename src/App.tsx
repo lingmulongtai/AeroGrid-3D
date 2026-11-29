@@ -35,7 +35,7 @@ function storedLocale(): Locale {
 
 function storedMapStyle(): MapStyle {
   const value = readStored('aerogrid.mapStyle');
-  return value === 'dark' || value === 'night' ? value : 'satellite';
+  return value === 'satellite' || value === 'night' ? value : 'dark';
 }
 
 function useIsMobile(): boolean {
