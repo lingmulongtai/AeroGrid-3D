@@ -166,6 +166,14 @@ const en = {
   'settings.maxSatellites': 'Maximum satellites',
   'settings.weatherParticles': 'Weather particles',
   'settings.stats': '{fps} FPS · {tiles} tiles · {objects} objects · {particles} particles',
+  'telemetry.airborne': 'airborne',
+  'telemetry.altitudeProfile': 'Altitude profile',
+  'telemetry.avgAlt': 'FL{value} avg',
+  'telemetry.avgSpeed': '{value} kt',
+  'telemetry.active': '{value} active',
+  'telemetry.cameraAlt': 'Camera altitude',
+  'telemetry.meanSpeed': 'Mean speed',
+  'telemetry.noAirborne': 'No airborne aircraft',
 } as const;
 
 const ja: Record<keyof typeof en, string> = {
@@ -334,6 +342,14 @@ const ja: Record<keyof typeof en, string> = {
   'settings.maxSatellites': '衛星の最大数',
   'settings.weatherParticles': '気象パーティクル数',
   'settings.stats': '{fps} FPS · タイル{tiles}枚 · オブジェクト{objects} · パーティクル{particles}',
+  'telemetry.airborne': '機 飛行中',
+  'telemetry.altitudeProfile': '高度分布',
+  'telemetry.avgAlt': '平均 FL{value}',
+  'telemetry.avgSpeed': '{value} kt',
+  'telemetry.active': '{value} 有効',
+  'telemetry.cameraAlt': 'カメラ高度',
+  'telemetry.meanSpeed': '平均速度',
+  'telemetry.noAirborne': '飛行中の航空機なし',
 };
 
 export type MessageKey = keyof typeof en;

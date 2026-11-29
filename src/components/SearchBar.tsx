@@ -1,4 +1,4 @@
-import { MapPin, Plane, Satellite, Search, X } from 'lucide-react';
+import { Plane, Satellite, Search, X } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { FlightRecord } from '../../shared/contracts';
 import { spacecraftModelByNoradId } from '../../shared/spacecraftModels';
@@ -117,24 +117,28 @@ export function SearchBar({ flights, satellites, airports, onSelect, t }: Search
               onMouseEnter={() => setActiveIndex(index)}
               onClick={() => select(result)}
             >
-              <span className={`result-icon result-${result.kind}`}>
-                {result.kind === 'aircraft' ? <Plane /> : result.kind === 'satellite' ? <Satellite /> : <MapPin />}
+              <span className={`result-tile result-${result.kind}`}>
+                {result.kind === 'aircraft'
+                  ? (result.flight.aircraftType?.slice(0, 4) ?? <Plane />)
+                  : result.kind === 'satellite'
+                    ? <Satellite />
+                    : result.airport.iata}
               </span>
               {result.kind === 'aircraft' && (
                 <>
                   <span><strong>{result.flight.callsign}</strong><small>{result.flight.aircraftType ?? ''} · {result.flight.registration ?? result.flight.id.toUpperCase()}</small></span>
-                  <span>{Math.round(result.flight.altitude * 3.28084).toLocaleString()} ft</span>
+                  <span className="tabular-nums">{Math.round(result.flight.altitude * 3.28084).toLocaleString()} ft</span>
                 </>
               )}
               {result.kind === 'satellite' && (
                 <>
                   <span><strong>{result.satellite.name}</strong><small>{t(`satellite.category.${result.satellite.category}` as MessageKey)}</small></span>
-                  <span>{Math.round(result.satellite.altitudeKm).toLocaleString()} km</span>
+                  <span className="tabular-nums">{Math.round(result.satellite.altitudeKm).toLocaleString()} km</span>
                 </>
               )}
               {result.kind === 'airport' && (
                 <>
-                  <span><strong>{result.airport.iata} · {result.airport.city}</strong><small>{result.airport.name}</small></span>
+                  <span><strong>{result.airport.city}</strong><small>{result.airport.name}</small></span>
                   <span>{result.airport.country}</span>
                 </>
               )}
