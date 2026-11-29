@@ -1,22 +1,123 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 700;
+  src: url("/fonts/dm-sans-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 700;
+  src: url("/fonts/dm-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
-  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #f6f8fb;
-  background: #02050a;
+  /* Obsidian / Basalt / Alabaster / Sapphire visual system */
+  --color-obsidian-950: #0a0b0d;
+  --color-obsidian-900: #0e1014;
+  --color-basalt-900: #101217;
+  --color-basalt-850: #161920;
+  --color-basalt-750: #20242d;
+  --color-branch-600: #363c48;
+  --color-alabaster-100: #eef1f6;
+  --color-alabaster-400: #8e95a2;
+  --color-sapphire-600: #3c93ff;
+  --color-sapphire-400: #52b2ff;
+  --color-ice-300: #74ceff;
+  --color-vermilion-500: #ff4260;
+  --color-vermilion-600: #d9304e;
+  --color-emerald-400: #4be0a5;
+  --color-amber-400: #f5b951;
+  --color-white: #ffffff;
+
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 18px;
+  --radius-2xl: 24px;
+  --radius-full: 9999px;
+
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", "Segoe UI", sans-serif;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-md: 18px;
+  --text-lg: 24px;
+  --text-xl: 32px;
+  --text-hero: 48px;
+  --tracking-tight: -0.02em;
+  --tracking-wide: 0.02em;
+  --tracking-wider: 0.04em;
+
+  --dur-fast: 0.12s;
+  --dur-base: 0.18s;
+  --dur-slow: 0.32s;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-pulse: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  --bg-canvas: var(--color-obsidian-950);
+  --border-branch: var(--color-branch-600);
+  --text-primary: var(--color-alabaster-100);
+  --text-muted: var(--color-alabaster-400);
+  --text-on-light: var(--color-obsidian-900);
+  --focus-ring: var(--color-sapphire-400);
+
+  --surface-elevated: color-mix(in srgb, var(--color-alabaster-100) 4%, var(--color-obsidian-900));
+  --surface-elevated-glass: color-mix(in srgb, var(--color-basalt-900) 86%, transparent);
+  --surface-interactive: color-mix(in srgb, var(--color-alabaster-100) 7%, var(--color-obsidian-900));
+  --surface-interactive-hover: color-mix(in srgb, var(--color-alabaster-100) 13%, var(--color-obsidian-900));
+  --surface-interactive-active: color-mix(in srgb, var(--color-alabaster-100) 16%, var(--color-obsidian-900));
+  --surface-divider: color-mix(in srgb, var(--color-alabaster-100) 7%, transparent);
+  --surface-hairline: color-mix(in srgb, var(--color-alabaster-100) 9%, transparent);
+  --tint-subtle: color-mix(in srgb, var(--color-alabaster-100) 4%, transparent);
+  --tint-soft: color-mix(in srgb, var(--color-alabaster-100) 6%, transparent);
+  --tint-hover: color-mix(in srgb, var(--color-alabaster-100) 9%, transparent);
+  --tint-active: color-mix(in srgb, var(--color-alabaster-100) 13%, transparent);
+  --surface-accent: color-mix(in srgb, var(--color-sapphire-400) 14%, var(--color-obsidian-900));
+  --surface-accent-hover: color-mix(in srgb, var(--color-sapphire-400) 22%, var(--color-obsidian-900));
+  --surface-fault: color-mix(in srgb, var(--color-vermilion-500) 14%, var(--color-obsidian-900));
+  --surface-backdrop: color-mix(in srgb, var(--color-obsidian-950) 62%, transparent);
+
+  /* Compatibility aliases mapped to the obsidian/sapphire palette */
+  --panel: var(--surface-elevated-glass);
+  --panel-solid: var(--color-obsidian-900);
+  --line: var(--surface-hairline);
+  --muted: var(--text-muted);
+  --accent: var(--color-sapphire-400);
+  --accent-strong: var(--color-ice-300);
+  --good: var(--color-emerald-400);
+  --warn: var(--color-amber-400);
+  --danger: var(--color-vermilion-500);
+  --shadow: 0 20px 56px rgba(0, 0, 0, 0.52), 0 2px 8px rgba(0, 0, 0, 0.36);
+  --ease: var(--ease-out);
+
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  background: var(--bg-canvas);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  --panel: linear-gradient(180deg, rgba(13, 21, 34, 0.86), rgba(6, 11, 19, 0.9));
-  --panel-solid: #0a101a;
-  --line: rgba(160, 190, 230, 0.14);
-  --muted: #9aa9bd;
-  --accent: #42d3ff;
-  --accent-strong: #69e1ff;
-  --good: #3be2a0;
-  --warn: #ffbd55;
-  --danger: #ff6b7a;
-  --shadow: 0 18px 50px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --ease: cubic-bezier(.2, .7, .2, 1);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-sapphire-400) 32%, transparent);
+  color: var(--color-white);
 }
 
 * { box-sizing: border-box; }
@@ -29,17 +130,35 @@ html, body, #root {
 }
 
 body {
-  color: #f6f8fb;
-  background: #02050a;
+  color: var(--text-primary);
+  background: var(--bg-canvas);
   overscroll-behavior: none;
+  caret-color: var(--color-sapphire-400);
 }
 
 button, input { font: inherit; }
 button { color: inherit; }
 button, input[type="range"] { touch-action: manipulation; }
-button:focus-visible, input:focus-visible {
-  outline: 2px solid var(--accent-strong);
-  outline-offset: 3px;
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.tabular-nums { font-variant-numeric: tabular-nums; }
+
+/* Luminous sapphire top-sheen surface, inspired by spatial telemetry callouts */
+.sheen-card {
+  position: relative;
+  background:
+    radial-gradient(120% 72% at 22% 0%, color-mix(in srgb, var(--color-sapphire-400) 20%, transparent), transparent 60%),
+    linear-gradient(180deg, color-mix(in srgb, var(--color-basalt-850) 94%, transparent), color-mix(in srgb, var(--color-obsidian-900) 96%, transparent));
+  border: 1px solid color-mix(in srgb, var(--color-alabaster-100) 10%, transparent);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.58),
+    0 2px 10px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 color-mix(in srgb, var(--color-ice-300) 34%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
 }
 
 .atlas-app, .map-surface {
@@ -48,7 +167,7 @@ button:focus-visible, input:focus-visible {
   height: 100%;
 }
 
-.map-surface { position: absolute; inset: 0; background: #000; }
+.map-surface { position: absolute; inset: 0; background: var(--bg-canvas); }
 .globe-container { position: absolute; inset: 0; overflow: hidden; }
 .globe-canvas { position: absolute; inset: 0; display: block; outline: none; touch-action: none; cursor: grab; }
 .globe-canvas.is-dragging { cursor: grabbing; }
