@@ -18,7 +18,6 @@ export function WelcomeDialog({ locale, onLocaleChange, onSelectMode, t }: Welco
           <button type="button" aria-pressed={locale === 'ja'} onClick={() => onLocaleChange('ja')}>日本語</button>
         </div>
         <div className="welcome-mark" aria-hidden="true"><Globe2 /></div>
-        <p className="welcome-eyebrow">{t('welcome.eyebrow')}</p>
         <h1 id="welcome-title">{t('welcome.title')}</h1>
         <p className="welcome-copy">{t('welcome.body')}</p>
 

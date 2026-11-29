@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AppMode, DataSnapshot, RadiusCoverage } from '../shared/contracts';
 import { AtlasHeader } from './components/AtlasHeader';
+import { GlobalStatsDock } from './components/GlobalStatsDock';
 import { EarthMap, type ColorMode, type GlobeViewState, type MapStyle, type PickResult, type Selection } from './components/Map';
 import { FlightInfoPanel } from './components/FlightInfoPanel';
 import { AirportPanel, SatellitePanel, ShipPanel, CameraPanel } from './components/ObjectPanels';
@@ -35,7 +36,7 @@ function storedLocale(): Locale {
 
 function storedMapStyle(): MapStyle {
   const value = readStored('aerogrid.mapStyle');
-  return value === 'dark' || value === 'night' ? value : 'satellite';
+  return value === 'satellite' || value === 'night' ? value : 'dark';
 }
 
 function useIsMobile(): boolean {
@@ -68,6 +69,7 @@ export function App() {
   const [selection, setSelection] = useState<Selection | null>(null);
   const [tracked, setTracked] = useState<Selection | null>(null);
   const [viewCenter, setViewCenter] = useState(INITIAL_CENTER);
+  const [cameraHeight, setCameraHeight] = useState(18_000_000);
   const [coverage, setCoverage] = useState<RadiusCoverage>({ kind: 'radius', center: INITIAL_CENTER, radiusNm: 150 });
   const [refreshToken, setRefreshToken] = useState(0);
   const [quality, setQuality] = useState<QualitySettings>(() => loadQuality(defaultQuality()));
@@ -165,6 +167,7 @@ export function App() {
   }, []);
 
   const handleViewStateChange = useCallback((viewState: GlobeViewState) => {
+    setCameraHeight(viewState.height);
     setViewCenter((previous) => {
       if (Math.abs(previous.latitude - viewState.latitude) < 0.05 && Math.abs(previous.longitude - viewState.longitude) < 0.05) return previous;
       return { latitude: viewState.latitude, longitude: viewState.longitude };
@@ -215,6 +218,7 @@ export function App() {
         quality={quality}
         onPick={handlePick}
         onViewStateChange={handleViewStateChange}
+        onCameraAltitude={setCameraHeight}
         onWeatherTileError={handleWeatherTileError}
         onTrackingInterrupted={stopTracking}
         onOpenSettings={() => setSettingsOpen(true)}
@@ -232,6 +236,9 @@ export function App() {
           locale={locale}
           layers={layers}
           counts={{ aircraft: flightStats.airborne, satellites: satellites.length, airports: airports.length }}
+          flights={flightSnapshot.items}
+          flightStats={flightStats}
+          coverageNm={flightSnapshot.coverage.kind === 'radius' ? flightSnapshot.coverage.radiusNm : coverage.radiusNm}
           colorMode={colorMode}
           mapStyle={mapStyle}
           weatherOpacity={weatherOpacity}
@@ -255,6 +262,16 @@ export function App() {
       )}
       {mode && <SearchBar flights={flightSnapshot.items} satellites={satellites} airports={airports} onSelect={handleSearch} t={t} />}
       {mode && <AtlasHeader mode={mode} snapshot={flightSnapshot} count={flightStats.airborne} loading={loading} locale={locale} t={t} autoRefreshPaused={autoRefreshPaused} onResume={resumeFlights} />}
+      {mode && (
+        <GlobalStatsDock
+          satellites={satellites.length}
+          airports={airports.length}
+          avgSpeedMs={flightStats.avgSpeed}
+          cameraHeightMeters={cameraHeight}
+          locale={locale}
+          t={t}
+        />
+      )}
 
         {selectedShip && <ShipPanel key={selectedShip.id} ship={selectedShip} onClose={() => setSelection(null)} t={t} />}
         {selectedCamera && <CameraPanel key={selectedCamera.id} camera={selectedCamera} onClose={() => setSelection(null)} t={t} />}

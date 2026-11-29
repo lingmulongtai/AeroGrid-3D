@@ -61,11 +61,21 @@ vec3 navyRecolor(vec3 linearColor) {
   return mix(mix(oceanColor, landColor, land), lineColor, line);
 }
 
+vec3 obsidianFromDay(vec3 linearColor) {
+  float l = dot(linearColor, vec3(0.2126, 0.7152, 0.0722));
+  float water = smoothstep(0.004, 0.022, linearColor.b - max(linearColor.r, linearColor.g) * 0.9)
+    * (1.0 - smoothstep(0.05, 0.13, l));
+  float land = 1.0 - water;
+  vec3 shadedLand = landColor * (0.90 + 0.18 * smoothstep(0.02, 0.24, l));
+  return mix(oceanColor, shadedLand, land);
+}
+
 void main() {
   #include <logdepthbuf_fragment>
   vec3 n = normalize(vWorldPos);
   vec3 base = hasMap > 0.5 ? texture2D(map, vUv).rgb : flatColor;
   if (recolor == 1) base = navyRecolor(base);
+  else if (recolor == 2) base = obsidianFromDay(base);
   base *= brightness;
 
   float sunDot = dot(n, sunDirection);
@@ -73,11 +83,20 @@ void main() {
   float shade = mix(nightAmbient, 1.0, day) * (0.82 + 0.18 * clamp(sunDot * 2.0, 0.0, 1.0));
   vec3 color = base * mix(1.0, shade, lighting);
 
-  // Moonlit night side: a cool tint keeps coastlines readable instead of
-  // collapsing to black. Low sun reddens the terminator like a real sunset.
+  // Subtle sculptural shading for the dark obsidian globe so continents retain
+  // calm three-dimensional volume across the full sphere.
+  if (recolor > 0) {
+    vec3 viewDir = normalize(cameraPosition - vWorldPos);
+    float facing = max(dot(n, viewDir), 0.0);
+    float studio = 0.74 + 0.34 * pow(facing, 0.55);
+    color *= studio;
+  }
+
+  // Moonlit night side: a cool obsidian-slate tint keeps coastlines readable
+  // instead of collapsing to black. Low sun reddens the terminator like a real sunset.
   float night = (1.0 - day) * lighting;
   float luma = dot(base, vec3(0.2126, 0.7152, 0.0722));
-  color = mix(color, color * vec3(0.62, 0.8, 1.25) + vec3(0.012, 0.02, 0.036) * (0.35 + luma), night * step(nightAmbient, 0.5));
+  color = mix(color, color * vec3(0.68, 0.78, 1.12) + vec3(0.010, 0.014, 0.024) * (0.35 + luma), night * step(nightAmbient, 0.5));
   float twilight = smoothstep(-0.14, 0.02, sunDot) * (1.0 - smoothstep(0.02, 0.3, sunDot));
   color *= mix(vec3(1.0), vec3(1.22, 0.9, 0.7), twilight * 0.55 * lighting);
 
@@ -206,7 +225,33 @@ void main() {
   vec3 transmittance = exp(-(RAYLEIGH * depthRayleigh + MIE * depthMie));
   float haze = hitsGround ? groundHaze : 1.0;
   scatter = (1.0 - exp(-scatter)) * strength * haze;
-  scatter += vec3(0.16, 0.42, 0.58) * (1.0 - exp(-airglow * 0.0016)) * 0.16 * strength;
+  scatter += vec3(0.18, 0.48, 0.88) * (1.0 - exp(-airglow * 0.0016)) * 0.24 * strength;
+
+  // Sapphire-ice horizon rim: crisp luminous edge around the planet limb with
+  // a wide, silky sapphire corona that separates the obsidian globe from space.
+  float bRay = dot(origin, dir);
+  float closestDist = sqrt(max(0.0, dot(origin, origin) - bRay * bRay));
+  if (!hitsGround) {
+    float shellThickness = max(atmosphereRadius - planetRadius, 1.0);
+    float limbT = clamp((closestDist - planetRadius) / shellThickness, 0.0, 1.0);
+    vec3 limbNormal = normalize(origin + dir * max(-bRay, 0.0));
+    float sunBias = 0.44 + 0.56 * smoothstep(-0.45, 0.55, dot(limbNormal, sunDirection));
+    float crownBias = 0.62 + 0.52 * smoothstep(-0.15, 0.92, limbNormal.y);
+    float rimIntensity = mix(sunBias, max(sunBias, crownBias), 0.65);
+    float innerEdge = exp(-limbT * 15.0);
+    float midGlow = exp(-limbT * 4.8);
+    float outerHalo = exp(-limbT * 2.0) * pow(1.0 - limbT, 1.35);
+    vec3 rimColor =
+      vec3(0.84, 0.96, 1.0) * innerEdge * 0.92 +
+      vec3(0.28, 0.68, 1.0) * midGlow * 0.62 +
+      vec3(0.14, 0.44, 0.98) * outerHalo * 0.42;
+    scatter += rimColor * rimIntensity * strength;
+  } else {
+    vec3 hitPos = origin + dir * end;
+    float grazing = pow(1.0 - max(dot(normalize(hitPos), -dir), 0.0), 4.0);
+    scatter += vec3(0.26, 0.65, 1.0) * grazing * 0.28 * strength * haze;
+  }
+
   float alpha = mix(1.0, dot(transmittance, vec3(0.3333)), strength * haze);
   gl_FragColor = vec4(scatter, alpha);
 }

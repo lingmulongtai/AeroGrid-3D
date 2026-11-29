@@ -1,19 +1,23 @@
 import {
-  ChevronDown, ChevronUp, CloudRain, Languages, MapPin, Plane, RefreshCw, Route, Satellite, Tags, Ship, Camera,
+  Camera, ChevronDown, ChevronUp, CloudRain, Languages, MapPin, Plane, RefreshCw, Route, Satellite, Ship, Tags,
 } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
-import type { AppMode } from '../../shared/contracts';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import type { AppMode, FlightRecord } from '../../shared/contracts';
+import type { FlightStats } from '../hooks/useFlightData';
 import type { Locale, Translator } from '../i18n';
 import type { LayerKey, LayerVisibility } from '../types/layers';
-import type { ColorMode, MapStyle } from './Map';
 import { readStored, writeStored } from '../utils/storage';
-import type { CSSProperties } from 'react';
+import type { ColorMode, MapStyle } from './Map';
+import { TelemetrySparkline } from './TelemetrySparkline';
 
 interface SidebarProps {
   mode: AppMode;
   locale: Locale;
   layers: LayerVisibility;
   counts: { aircraft: number; satellites: number; airports: number };
+  flights: FlightRecord[];
+  flightStats: FlightStats;
+  coverageNm: number;
   colorMode: ColorMode;
   mapStyle: MapStyle;
   weatherOpacity: number;
@@ -40,7 +44,7 @@ const LEGEND_TICKS: Partial<Record<ColorMode, string[]>> = {
 };
 
 export function Sidebar({
-  mode, locale, layers, counts, colorMode, mapStyle, weatherOpacity,
+  mode, locale, layers, counts, flights, flightStats, coverageNm, colorMode, mapStyle, weatherOpacity,
   onToggleLayer, onModeChange, onLocaleChange, onColorModeChange, onMapStyleChange,
   onWeatherOpacityChange, onLoadArea, defaultCollapsed, t, sourceDetails, sourceNotes,
 }: SidebarProps) {
@@ -53,11 +57,28 @@ export function Sidebar({
   }, [collapsed]);
   const number = new Intl.NumberFormat(locale === 'ja' ? 'ja-JP' : 'en-US');
 
+  const activeLayerKeys: LayerKey[] = mode === 'live-beta'
+    ? ['flights', 'satellites', 'weather', 'ships', 'cameras', 'airports', 'flightTrails', 'satelliteTrails', 'labels']
+    : ['flights', 'satellites', 'weather', 'airports', 'flightTrails', 'satelliteTrails', 'labels'];
+  const activeCount = activeLayerKeys.filter((key) => layers[key]).length;
+
+  const avgFl = Math.round(flightStats.avgAltitude / 30.48);
+  const avgKt = Math.round(flightStats.avgSpeed * 1.94384);
+  const heroMeta = flightStats.airborne > 0
+    ? `${t('telemetry.avgAlt', { value: String(avgFl).padStart(3, '0') })} · ${t('telemetry.avgSpeed', { value: number.format(avgKt) })} · ${mode === 'demo' ? t('status.simulated') : t('status.coverage', { value: coverageNm })}`
+    : `${t('telemetry.noAirborne')} · ${mode === 'demo' ? t('status.simulated') : t('status.coverage', { value: coverageNm })}`;
+
   return (
     <aside className="atlas-sidebar" data-collapsed={collapsed} aria-label={t('controls.layers')}>
       <div className="sidebar-header">
-        <span className="brand-symbol" aria-hidden="true"><Plane /></span>
-        <span className="brand-text"><strong>{t('app.name')}</strong><small>{t('app.tagline')}</small></span>
+        <div className="brand-mark" aria-label={t('app.name')}>
+          <span className="brand-glyph" aria-hidden="true"><Plane /></span>
+          <span className="brand-lines">
+            <span>AeroGrid</span>
+            <span>{locale === 'ja' ? '3D 空域' : 'Airspace'}</span>
+            <span>{locale === 'ja' ? 'アトラス' : 'Atlas 3D'}</span>
+          </span>
+        </div>
         <button
           type="button"
           className="sidebar-toggle"
@@ -70,27 +91,46 @@ export function Sidebar({
         </button>
       </div>
 
+      <div className="telemetry-hero">
+        <div className="telemetry-figure-row">
+          <span className="telemetry-figure tabular-nums">{number.format(counts.aircraft)}</span>
+          <span className="telemetry-unit">{t('telemetry.airborne')}</span>
+        </div>
+        <p className="telemetry-meta tabular-nums">{heroMeta}</p>
+        <TelemetrySparkline
+          flights={flights}
+          avgAltitude={flightStats.avgAltitude}
+          avgSpeed={flightStats.avgSpeed}
+          locale={locale}
+          t={t}
+        />
+      </div>
+
       <div className="sidebar-body" aria-hidden={collapsed}>
         <div className="sidebar-scroll">
-          <PanelGroup label={t('controls.layers')}>
-            <div className="layer-list">
-              <LayerToggle icon={<Plane />} label={t('controls.flights')} detail={number.format(counts.aircraft)} active={layers.flights} onClick={() => onToggleLayer('flights')} tone="amber" />
-              <LayerToggle icon={<Satellite />} label={t('controls.satellites')} detail={`${number.format(counts.satellites)} · ${sourceDetails.satellites}`} active={layers.satellites} onClick={() => onToggleLayer('satellites')} tone="cyan" />
-              <LayerToggle icon={<CloudRain />} label={t('controls.weather')} detail={sourceDetails.weather} active={layers.weather} onClick={() => onToggleLayer('weather')} tone="blue" />
+          <section className="branch-section">
+            <div className="branch-header">
+              <h2>{t('controls.layers')}</h2>
+              <span className="ui-badge-tile tabular-nums">{t('telemetry.active', { value: activeCount })}</span>
+            </div>
+            <div className="layer-list branched-list">
+              <LayerToggle icon={<Plane />} label={t('controls.flights')} detail={number.format(counts.aircraft)} active={layers.flights} onClick={() => onToggleLayer('flights')} tone="sapphire" />
+              <LayerToggle icon={<Satellite />} label={t('controls.satellites')} detail={`${number.format(counts.satellites)} · ${sourceDetails.satellites}`} active={layers.satellites} onClick={() => onToggleLayer('satellites')} tone="ice" />
+              <LayerToggle icon={<CloudRain />} label={t('controls.weather')} detail={sourceDetails.weather} active={layers.weather} onClick={() => onToggleLayer('weather')} tone="sapphire" />
               {mode === 'live-beta' && <>
-                <LayerToggle icon={<Ship />} label={t('data.ships')} detail={sourceDetails.ships} active={layers.ships} onClick={() => onToggleLayer('ships')} tone="cyan" />
+                <LayerToggle icon={<Ship />} label={t('data.ships')} detail={sourceDetails.ships} active={layers.ships} onClick={() => onToggleLayer('ships')} tone="ice" />
                 <LayerToggle icon={<Camera />} label={t('data.cameras')} detail={sourceDetails.cameras} active={layers.cameras} onClick={() => onToggleLayer('cameras')} tone="neutral" />
               </>}
-              <LayerToggle icon={<MapPin />} label={t('controls.airports')} detail={number.format(counts.airports)} active={layers.airports} onClick={() => onToggleLayer('airports')} tone="teal" />
+              <LayerToggle icon={<MapPin />} label={t('controls.airports')} detail={number.format(counts.airports)} active={layers.airports} onClick={() => onToggleLayer('airports')} tone="emerald" />
               <LayerToggle icon={<Route />} label={t('controls.trails')} active={layers.flightTrails} onClick={() => onToggleLayer('flightTrails')} tone="amber" />
-              <LayerToggle icon={<Route />} label={t('settings.trails')} active={layers.satelliteTrails} onClick={() => onToggleLayer('satelliteTrails')} tone="cyan" />
+              <LayerToggle icon={<Route />} label={t('settings.trails')} active={layers.satelliteTrails} onClick={() => onToggleLayer('satelliteTrails')} tone="ice" />
               <LayerToggle icon={<Tags />} label={t('controls.labels')} active={layers.labels} onClick={() => onToggleLayer('labels')} tone="neutral" />
             </div>
-          </PanelGroup>
+          </section>
 
           <PanelGroup label={t('controls.map')}>
             <Segmented
-              options={[['satellite', t('controls.satellite')], ['dark', t('controls.dark')], ['night', t('controls.night')]]}
+              options={[['dark', t('controls.dark')], ['satellite', t('controls.satellite')], ['night', t('controls.night')]]}
               value={mapStyle}
               onChange={(value) => onMapStyleChange(value as MapStyle)}
             />
@@ -104,7 +144,7 @@ export function Sidebar({
             />
             <div className={`color-legend color-legend-${colorMode}`} aria-hidden="true" />
             {LEGEND_TICKS[colorMode] && (
-              <div className="color-legend-ticks" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${LEGEND_TICKS[colorMode]!.length}, 1fr)` }}>
+              <div className="color-legend-ticks tabular-nums" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${LEGEND_TICKS[colorMode]!.length}, 1fr)` }}>
                 {LEGEND_TICKS[colorMode]!.map((tick) => <span key={tick}>{tick}</span>)}
               </div>
             )}
@@ -155,13 +195,17 @@ function LayerToggle({ icon, label, detail, active, onClick, tone }: {
   detail?: string;
   active: boolean;
   onClick: () => void;
-  tone: 'amber' | 'cyan' | 'blue' | 'teal' | 'neutral';
+  tone: 'sapphire' | 'ice' | 'emerald' | 'amber' | 'neutral';
 }) {
   return (
     <button type="button" className="layer-toggle" data-tone={tone} aria-pressed={active} onClick={onClick}>
-      <span className="layer-icon">{icon}</span>
-      <span className="layer-text"><strong>{label}</strong>{detail && <small>{detail}</small>}</span>
-      <span className="layer-switch" aria-hidden="true"><span /></span>
+      <span className="branch-elbow" aria-hidden="true" />
+      <span className="layer-icon" aria-hidden="true">{icon}</span>
+      <span className="layer-text">
+        <strong>{label}</strong>
+        {detail && <small className="tabular-nums">{detail}</small>}
+      </span>
+      <span className="branch-indicator" aria-hidden="true" />
     </button>
   );
 }

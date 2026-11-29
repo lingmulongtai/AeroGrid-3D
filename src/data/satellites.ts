@@ -259,10 +259,10 @@ export function satelliteState(satellite: SatelliteRecord, timeMs: number): Sate
 }
 
 export const SATELLITE_COLORS: Record<SatelliteCategory, string> = {
-  station: '#5dff9b',
-  starlink: '#b9d4ff',
-  broadband: '#7fe7ff',
-  navigation: '#c58bff',
-  geostationary: '#ffb35c',
-  'earth-observation': '#61e6c8',
+  station: '#74ceff',
+  starlink: '#52b2ff',
+  broadband: '#3c93ff',
+  navigation: '#8ea8ff',
+  geostationary: '#f5b951',
+  'earth-observation': '#4be0a5',
 };

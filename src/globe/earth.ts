@@ -75,8 +75,8 @@ interface StyleDefinition {
   southCap: string | null;
 }
 
-const OCEAN = '#0b2445';
-const LAND = '#1c2530';
+const OCEAN = '#131722';
+const LAND = '#232836';
 
 export const STYLES: Record<MapStyle, StyleDefinition> = {
   satellite: {
@@ -95,12 +95,12 @@ export const STYLES: Record<MapStyle, StyleDefinition> = {
   dark: {
     sources: [SOURCES.darkCanvas],
     recolor: 1,
-    lighting: 0.4,
-    nightAmbient: 0.62,
-    cityLights: 0.7,
+    lighting: 0.12,
+    nightAmbient: 0.88,
+    cityLights: 0.28,
     specular: 0,
-    brightness: 1,
-    baseTexture: null,
+    brightness: 1.08,
+    baseTexture: 'day',
     baseColor: OCEAN,
     northCap: OCEAN,
     southCap: LAND,
@@ -122,7 +122,7 @@ export const STYLES: Record<MapStyle, StyleDefinition> = {
 
 export const ATTRIBUTION: Record<MapStyle, string> = {
   satellite: 'Sentinel-2 cloudless © EOX (CC BY-NC-SA 4.0) · Esri World Imagery · Natural Earth',
-  dark: 'Esri World Dark Gray Base',
+  dark: 'Esri World Dark Gray Base · Natural Earth',
   night: 'NASA GIBS VIIRS Black Marble · Natural Earth',
 };
 
@@ -197,7 +197,7 @@ export class Earth {
       brightness: { value: 1 },
       oceanColor: { value: linear(OCEAN) },
       landColor: { value: linear(LAND) },
-      lineColor: { value: linear('#5d7896') },
+      lineColor: { value: linear('#3c4558') },
     };
     this.scheduler = new TileScheduler(quality.concurrency);
     this.scheduler.onLoaded = onTileLoaded;
@@ -218,6 +218,7 @@ export class Earth {
       fragmentShader: SURFACE_FRAGMENT,
       uniforms: {
         ...this.uniforms,
+        recolor: { value: 0 },
         map: { value: map },
         hasMap: { value: map ? 1 : 0 },
         flatColor: { value: linear(color) },
@@ -233,7 +234,8 @@ export class Earth {
   setStyle(style: MapStyle) {
     if (style === this.style) return;
     this.style = style;
-    this.outlines.group.visible = style !== 'dark';
+    this.outlines.group.visible = true;
+    this.outlines.setDarkTheme(style === 'dark');
     const definition = STYLES[style];
     for (const layer of this.layers) layer.dispose();
     this.layers = [];
@@ -249,6 +251,7 @@ export class Earth {
     baseMaterial.uniforms.map.value = baseTexture;
     baseMaterial.uniforms.hasMap.value = baseTexture ? 1 : 0;
     baseMaterial.uniforms.flatColor.value = linear(definition.baseColor);
+    baseMaterial.uniforms.recolor.value = style === 'dark' ? 2 : definition.recolor;
 
     this.uniforms.recolor.value = definition.recolor;
     this.uniforms.nightAmbient.value = definition.nightAmbient;

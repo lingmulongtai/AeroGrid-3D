@@ -39,6 +39,7 @@ interface MapProps {
   quality: QualitySettings;
   onPick: (result: PickResult | null) => void;
   onViewStateChange: (viewState: GlobeViewState) => void;
+  onCameraAltitude?: (meters: number) => void;
   onWeatherTileError: () => void;
   onTrackingInterrupted: () => void;
   onOpenSettings: () => void;
@@ -65,7 +66,7 @@ function toViewState(snapshot: CameraSnapshot): GlobeViewState {
 
 export function EarthMap({
   mode, layers, colorMode, mapStyle, flights, snapshotTime, radarTileUrl, radarCenter, radarRadiusKm,
-  weatherOpacity, selection, tracked, quality, onPick, onViewStateChange, onWeatherTileError,
+  weatherOpacity, selection, tracked, quality, onPick, onViewStateChange, onCameraAltitude, onWeatherTileError,
   onTrackingInterrupted, onOpenSettings, onEngineReady, t,
   satellites, cloudProfiles, ships, cameras,
 }: MapProps) {
@@ -75,8 +76,8 @@ export function EarthMap({
   const [hover, setHover] = useState<HoverInfo | null>(null);
   const [realisticLighting, setRealisticLighting] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const callbacks = useRef({ onPick, onViewStateChange, onTrackingInterrupted, onEngineReady });
-  callbacks.current = { onPick, onViewStateChange, onTrackingInterrupted, onEngineReady };
+  const callbacks = useRef({ onPick, onViewStateChange, onCameraAltitude, onTrackingInterrupted, onEngineReady });
+  callbacks.current = { onPick, onViewStateChange, onCameraAltitude, onTrackingInterrupted, onEngineReady };
   const flightsRef = useRef(new Map<string, FlightRecord>());
   const initialQuality = useRef(quality);
 
@@ -85,7 +86,10 @@ export function EarthMap({
     let instance: GlobeEngine;
     try {
       instance = new GlobeEngine(containerRef.current, initialQuality.current, E2E_OFFLINE_GLOBE, {
-        onCamera: (snapshot) => setCamera(snapshot),
+        onCamera: (snapshot) => {
+          setCamera(snapshot);
+          callbacks.current.onCameraAltitude?.(snapshot.altitude * 1000);
+        },
         onCameraSettled: (snapshot) => {
           setCamera(snapshot);
           callbacks.current.onViewStateChange(toViewState(snapshot));

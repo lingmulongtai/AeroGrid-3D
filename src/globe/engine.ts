@@ -141,9 +141,10 @@ export class GlobeEngine {
     // Reading shader logs forces a synchronous compile and link per program,
     // which stalls the first frames. Keep the diagnostics for development only.
     this.renderer.debug.checkShaderErrors = import.meta.env.DEV;
+    this.renderer.setClearColor(0x0a0b0d, 1);
     this.renderer.outputColorSpace = SRGBColorSpace;
     this.renderer.toneMapping = NeutralToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMappingExposure = 1.06;
     this.renderer.domElement.className = 'globe-canvas';
     this.renderer.domElement.setAttribute('aria-label', 'Interactive 3D globe');
     this.renderer.domElement.setAttribute('role', 'img');
@@ -171,7 +172,7 @@ export class GlobeEngine {
       uniforms: {
         sunDirection: this.earth.uniforms.sunDirection,
         planetRadius: { value: EARTH_RADIUS_KM },
-        atmosphereRadius: { value: EARTH_RADIUS_KM + 100 },
+        atmosphereRadius: { value: EARTH_RADIUS_KM + 150 },
         sunIntensity: { value: 20 },
         strength: { value: 1 },
         groundHaze: { value: 0.3 },
@@ -185,7 +186,7 @@ export class GlobeEngine {
       blendSrc: OneFactor,
       blendDst: SrcAlphaFactor,
     });
-    this.atmosphere = new Mesh(new SphereGeometry((EARTH_RADIUS_KM + 100) * 1.012, 160, 80), this.atmosphereMaterial);
+    this.atmosphere = new Mesh(new SphereGeometry((EARTH_RADIUS_KM + 150) * 1.015, 160, 80), this.atmosphereMaterial);
     this.atmosphere.renderOrder = -1;
     this.atmosphere.frustumCulled = false;
     this.scene.add(this.atmosphere);
@@ -235,7 +236,7 @@ export class GlobeEngine {
     const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: this.quality.msaa });
     this.composer = new EffectComposer(this.renderer, target);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
-    this.bloomPass = new UnrealBloomPass(new Vector2(1, 1), 0.28, 0.4, 1.15);
+    this.bloomPass = new UnrealBloomPass(new Vector2(1, 1), 0.34, 0.55, 0.94);
     this.bloomPass.enabled = this.quality.bloom;
     this.composer.addPass(this.bloomPass);
     this.composer.addPass(new OutputPass());
@@ -586,7 +587,7 @@ export class GlobeEngine {
             y: screen.y,
             title: description.title,
             subtitle: description.subtitle,
-            color: this.selection.kind === 'satellite' ? '#7dffc0' : this.selection.kind === 'airport' ? '#7de9ff' : '#ffd166',
+            color: this.selection.kind === 'satellite' ? '#74ceff' : this.selection.kind === 'airport' ? '#52b2ff' : '#eef1f6',
             pulse: true,
           });
         }
