@@ -62,7 +62,7 @@ export function Sidebar({
     : ['flights', 'satellites', 'weather', 'airports', 'flightTrails', 'satelliteTrails', 'labels'];
   const activeCount = activeLayerKeys.filter((key) => layers[key]).length;
 
-  const avgFl = Math.round(flightStats.avgAltitude / 30.48 / 100);
+  const avgFl = Math.round(flightStats.avgAltitude / 30.48);
   const avgKt = Math.round(flightStats.avgSpeed * 1.94384);
   const heroMeta = flightStats.airborne > 0
     ? `${t('telemetry.avgAlt', { value: String(avgFl).padStart(3, '0') })} · ${t('telemetry.avgSpeed', { value: number.format(avgKt) })} · ${mode === 'demo' ? t('status.simulated') : t('status.coverage', { value: coverageNm })}`

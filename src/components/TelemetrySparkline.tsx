@@ -77,7 +77,7 @@ export function TelemetrySparkline({ flights, avgAltitude, avgSpeed, locale, t }
     };
   }, [flights, avgAltitude]);
 
-  const avgFl = Math.round(avgAltitude / 30.48 / 100);
+  const avgFl = Math.round(avgAltitude / 30.48);
   const avgKt = Math.round(avgSpeed * 1.94384);
 
   return (

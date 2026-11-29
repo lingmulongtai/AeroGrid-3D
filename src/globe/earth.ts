@@ -75,8 +75,8 @@ interface StyleDefinition {
   southCap: string | null;
 }
 
-const OCEAN = '#0b0e14';
-const LAND = '#1a1f2a';
+const OCEAN = '#131722';
+const LAND = '#232836';
 
 export const STYLES: Record<MapStyle, StyleDefinition> = {
   satellite: {
@@ -95,12 +95,12 @@ export const STYLES: Record<MapStyle, StyleDefinition> = {
   dark: {
     sources: [SOURCES.darkCanvas],
     recolor: 1,
-    lighting: 0.22,
-    nightAmbient: 0.78,
-    cityLights: 0.35,
+    lighting: 0.12,
+    nightAmbient: 0.88,
+    cityLights: 0.28,
     specular: 0,
-    brightness: 1.05,
-    baseTexture: null,
+    brightness: 1.08,
+    baseTexture: 'day',
     baseColor: OCEAN,
     northCap: OCEAN,
     southCap: LAND,
@@ -197,7 +197,7 @@ export class Earth {
       brightness: { value: 1 },
       oceanColor: { value: linear(OCEAN) },
       landColor: { value: linear(LAND) },
-      lineColor: { value: linear('#343c4c') },
+      lineColor: { value: linear('#3c4558') },
     };
     this.scheduler = new TileScheduler(quality.concurrency);
     this.scheduler.onLoaded = onTileLoaded;
@@ -218,6 +218,7 @@ export class Earth {
       fragmentShader: SURFACE_FRAGMENT,
       uniforms: {
         ...this.uniforms,
+        recolor: { value: 0 },
         map: { value: map },
         hasMap: { value: map ? 1 : 0 },
         flatColor: { value: linear(color) },
@@ -250,6 +251,7 @@ export class Earth {
     baseMaterial.uniforms.map.value = baseTexture;
     baseMaterial.uniforms.hasMap.value = baseTexture ? 1 : 0;
     baseMaterial.uniforms.flatColor.value = linear(definition.baseColor);
+    baseMaterial.uniforms.recolor.value = style === 'dark' ? 2 : definition.recolor;
 
     this.uniforms.recolor.value = definition.recolor;
     this.uniforms.nightAmbient.value = definition.nightAmbient;

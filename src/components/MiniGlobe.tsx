@@ -40,7 +40,7 @@ export function MiniGlobe({ longitude, latitude, range, heading, label }: MiniGl
     if (!host) return;
     let renderer: WebGLRenderer;
     try {
-      renderer = new WebGLRenderer({ antialias: true, alpha: true });
+      renderer = new WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
     } catch {
       return;
     }

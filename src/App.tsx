@@ -218,6 +218,7 @@ export function App() {
         quality={quality}
         onPick={handlePick}
         onViewStateChange={handleViewStateChange}
+        onCameraAltitude={setCameraHeight}
         onWeatherTileError={handleWeatherTileError}
         onTrackingInterrupted={stopTracking}
         onOpenSettings={() => setSettingsOpen(true)}

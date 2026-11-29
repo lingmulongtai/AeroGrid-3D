@@ -172,7 +172,7 @@ export class GlobeEngine {
       uniforms: {
         sunDirection: this.earth.uniforms.sunDirection,
         planetRadius: { value: EARTH_RADIUS_KM },
-        atmosphereRadius: { value: EARTH_RADIUS_KM + 100 },
+        atmosphereRadius: { value: EARTH_RADIUS_KM + 150 },
         sunIntensity: { value: 20 },
         strength: { value: 1 },
         groundHaze: { value: 0.3 },
@@ -186,7 +186,7 @@ export class GlobeEngine {
       blendSrc: OneFactor,
       blendDst: SrcAlphaFactor,
     });
-    this.atmosphere = new Mesh(new SphereGeometry((EARTH_RADIUS_KM + 100) * 1.012, 160, 80), this.atmosphereMaterial);
+    this.atmosphere = new Mesh(new SphereGeometry((EARTH_RADIUS_KM + 150) * 1.015, 160, 80), this.atmosphereMaterial);
     this.atmosphere.renderOrder = -1;
     this.atmosphere.frustumCulled = false;
     this.scene.add(this.atmosphere);

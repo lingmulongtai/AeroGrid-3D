@@ -255,10 +255,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   z-index: 30;
   top: 24px;
   left: 24px;
-  bottom: 36px;
+  bottom: 44px;
   display: flex;
   flex-direction: column;
-  width: min(304px, calc(100vw - 48px));
+  width: min(286px, calc(100vw - 48px));
   pointer-events: none;
   animation: hud-fade-up 0.65s var(--ease-out) both;
 }
@@ -620,7 +620,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
 
-.color-legend { height: 4px; margin-top: 10px; border-radius: var(--radius-full); }
+.color-legend { height: 3px; margin-top: 10px; border-radius: var(--radius-full); opacity: 0.85; }
 .color-legend-altitude { background: linear-gradient(90deg, #ff6400 0 20%, #ffb400 20% 40%, #ffdc00 40% 60%, #74ceff 60% 80%, #3c93ff 80%); }
 .color-legend-speed { background: linear-gradient(90deg, #4be0a5 0 25%, #f5b951 25% 50%, #ff8c00 50% 75%, #ff4260 75%); }
 .color-legend-category { background: linear-gradient(90deg, #96c8ff 0 14.3%, #4be0a5 14.3% 28.6%, #f5b951 28.6% 42.9%, #ff7800 42.9% 57.1%, #ff4260 57.1% 71.4%, #ff46be 71.4% 85.7%, #a878ff 85.7%); }
